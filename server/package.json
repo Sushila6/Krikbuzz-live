@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
-    "start": "node dist/index.js",
+    "start": "tsx src/index.ts",
     "test:balls": "tsx src/scripts/testBalls.ts",
     "test:ws": "tsx src/scripts/testWs.ts",
     "test:predictions": "tsx src/scripts/testPredictions.ts",
@@ -18,6 +18,7 @@
     "test:summary": "tsx src/scripts/testSummary.ts",
     "test:newsparse": "tsx src/scripts/testNewsParse.ts",
     "news:fetch": "tsx src/scripts/fetchNews.ts",
+    "test:load": "tsx src/scripts/loadTest.ts",
     "seed:admin": "tsx src/scripts/seedAdmin.ts"
   },
   "keywords": [],
@@ -30,6 +31,7 @@
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "fast-xml-parser": "^5.12.1",
+    "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.3",
     "nodemailer": "^11.1.0",
     "pg": "^8.23.1",

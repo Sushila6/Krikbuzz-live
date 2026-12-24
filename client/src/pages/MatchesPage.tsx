@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { api, ApiError } from "../api/client";
 import GenderToggle from "../components/GenderToggle";
 import MatchCard from "../components/MatchCard";
+import { EmptyState, ErrorState, Loading } from "../components/StateViews";
 import { useGender } from "../hooks/useGender";
 import { useTitle } from "../hooks/useTitle";
 import type { Match } from "../types";
@@ -22,6 +23,7 @@ export default function MatchesPage() {
   const [gender, setGender] = useGender();
   const [matches, setMatches] = useState<Match[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -34,7 +36,7 @@ export default function MatchesPage() {
     return () => {
       cancelled = true;
     };
-  }, [tab, gender]);
+  }, [tab, gender, attempt]);
 
   return (
     <div className="container page">
@@ -49,9 +51,15 @@ export default function MatchesPage() {
           </button>
         ))}
       </div>
-      {error && <p className="error" role="alert">{error}</p>}
-      {!matches && !error && <p className="muted loading" role="status">Loading…</p>}
-      {matches && matches.length === 0 && <p className="muted">Nothing here right now.</p>}
+      {error && <ErrorState message={error} onRetry={() => setAttempt((a) => a + 1)} />}
+      {!matches && !error && <Loading />}
+      {matches && matches.length === 0 && (
+        <EmptyState
+          title={tab === "live" ? "No match is live right now" : tab === "upcoming" ? "No upcoming matches" : "No results yet"}
+          hint={tab === "live" ? "Check Upcoming, or join the always-on demo match." : "Try the other men or women filter."}
+          action={tab === "live" ? <Link to="/match/demo" className="btn primary">Watch the demo match</Link> : undefined}
+        />
+      )}
       {matches && matches.length > 0 && (
         <div className="grid">
           {matches.map((m) => (

@@ -17,6 +17,8 @@ import tournamentsRouter from "./routes/tournaments";
 import teamsRouter from "./routes/teams";
 import summaryRouter from "./routes/summary";
 import { startNewsFetcher } from "./services/newsFeed";
+import helmet from "helmet";
+import { startDemoCleanup } from "./services/cleanup";
 
 if (!process.env.JWT_SECRET) {
   console.error("JWT_SECRET is missing in .env");
@@ -24,9 +26,10 @@ if (!process.env.JWT_SECRET) {
 }
 
 const app = express();
+app.use(helmet());
 app.set("trust proxy", 1); // behind Render/Railway: req.ip is the real client, not the proxy
-app.use(cors());
-app.use(express.json({ limit: "10kb" }));
+app.use(cors({ origin: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(",") : true }));
+app.use(express.json({ limit: "100kb" }));
 
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok" });
@@ -51,6 +54,7 @@ startCommentary();
 const port = Number(process.env.PORT) || 4000;
 server.listen(port, () => {
   startNewsFetcher();
+  startDemoCleanup();
   console.log(`Server running on http://localhost:${port}`);
   if (process.env.SIMULATOR !== "off") startSimulator("demo");
 });

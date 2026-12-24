@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, ApiError } from "../api/client";
 import GenderToggle from "../components/GenderToggle";
+import { EmptyState, ErrorState, Loading } from "../components/StateViews";
 import TournamentCard from "../components/TournamentCard";
 import { useGender } from "../hooks/useGender";
 import { useTitle } from "../hooks/useTitle";
@@ -17,6 +18,7 @@ export default function TournamentsPage() {
   const [gender, setGender] = useGender();
   const [list, setList] = useState<Tournament[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -29,7 +31,7 @@ export default function TournamentsPage() {
     return () => {
       cancelled = true;
     };
-  }, [gender]);
+  }, [gender, attempt]);
 
   return (
     <div className="container page">
@@ -38,9 +40,9 @@ export default function TournamentsPage() {
         <GenderToggle value={gender} onChange={setGender} />
       </div>
       <p className="muted small">Dates are an unofficial sample and may change.</p>
-      {error && <p className="error" role="alert">{error}</p>}
-      {!list && !error && <p className="muted loading" role="status">Loading…</p>}
-      {list && list.length === 0 && <p className="muted">No tournaments for this filter.</p>}
+      {error && <ErrorState message={error} onRetry={() => setAttempt((a) => a + 1)} />}
+      {!list && !error && <Loading />}
+      {list && list.length === 0 && <EmptyState title="No tournaments for this filter" hint="Switch between Men, Women and All." />}
       {list &&
         GROUPS.map((g) => {
           const items = list.filter((t) => t.status === g.id);

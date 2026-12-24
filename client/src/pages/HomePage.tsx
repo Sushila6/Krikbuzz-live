@@ -5,20 +5,11 @@ import Hero from "../components/Hero";
 import MatchCard from "../components/MatchCard";
 import GenderToggle from "../components/GenderToggle";
 import NewsCard from "../components/NewsCard";
+import { ErrorState, Skeletons } from "../components/StateViews";
 import TournamentCard from "../components/TournamentCard";
 import { useGender } from "../hooks/useGender";
 import { useTitle } from "../hooks/useTitle";
 import type { Match, NewsItem, Tournament } from "../types";
-
-function Skeletons({ n = 3 }: { n?: number }) {
-  return (
-    <div className="grid" aria-hidden="true">
-      {Array.from({ length: n }, (_, i) => (
-        <div key={i} className="skeleton" />
-      ))}
-    </div>
-  );
-}
 
 function Section({
   title,
@@ -82,11 +73,8 @@ export default function HomePage() {
       <Hero live={live[0] ?? null} />
       <div className="container">
         {error && (
-          <div className="card section" role="alert">
-            <p className="error">{error}</p>
-            <button className="btn primary" onClick={() => setAttempt((a) => a + 1)}>
-              Try again
-            </button>
+          <div className="section">
+            <ErrorState message={error} onRetry={() => setAttempt((a) => a + 1)} />
           </div>
         )}
 

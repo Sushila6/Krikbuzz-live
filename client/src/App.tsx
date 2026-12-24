@@ -2,6 +2,8 @@ import { useEffect } from "react";
 import { BrowserRouter, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { AuthProvider } from "./auth";
 import AskWidget from "./components/AskWidget";
+import ErrorBoundary from "./components/ErrorBoundary";
+import ScoreTicker from "./components/ScoreTicker";
 import Footer from "./components/Footer";
 import Header from "./components/Header";
 import RequireRole from "./components/RequireRole";
@@ -27,6 +29,7 @@ function ScrollToTop() {
 }
 
 function Layout() {
+  const { pathname } = useLocation();
   return (
     <>
       <a className="skip" href="#main">
@@ -34,8 +37,11 @@ function Layout() {
       </a>
       <ScrollToTop />
       <Header />
+      <ScoreTicker />
       <main id="main">
-        <Outlet />
+        <ErrorBoundary resetKey={pathname}>
+          <Outlet />
+        </ErrorBoundary>
       </main>
       <Footer />
       <AskWidget />

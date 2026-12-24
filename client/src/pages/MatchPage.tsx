@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams, useLocation } from "react-router-dom";
 import { api, ApiError } from "../api/client";
+import { ErrorState, Loading } from "../components/StateViews";
 import TeamBadge from "../components/TeamBadge";
 import MatchSummary from "../components/MatchSummary";
 import { useCountdown } from "../hooks/useCountdown";
@@ -116,19 +117,8 @@ export default function MatchPage() {
         <Link to="/matches">Matches</Link> / {data ? `${data.match.team_a} vs ${data.match.team_b}` : id}
       </p>
 
-      {error && (
-        <div className="card" role="alert">
-          <p className="error">{error}</p>
-          <button className="btn primary" onClick={() => setAttempt((a) => a + 1)}>
-            Try again
-          </button>
-        </div>
-      )}
-      {!data && !error && (
-        <p className="muted loading" role="status">
-          Loading match…
-        </p>
-      )}
+      {error && <ErrorState message={error} onRetry={() => setAttempt((a) => a + 1)} />}
+      {!data && !error && <Loading n={1} label="Loading match" />}
 
       {data && (
         <>
