@@ -1,0 +1,56 @@
+import "dotenv/config";
+import express from "express";
+import cors from "cors";
+import http from "http";
+import authRoutes from "./routes/auth";
+import matchRoutes from "./routes/matches";
+import predictionRoutes from "./routes/predictions";
+import chatRoutes from "./routes/chat";
+import askRoutes from "./routes/ask";
+import { startSimulator } from "./services/simulator";
+import { startPredictionScoring } from "./services/predictions";
+import { startCommentary } from "./services/commentary";
+import { attachHub } from "./ws/hub";
+import newsRoutes from "./routes/news";
+import adminRoutes from "./routes/admin";
+import tournamentsRouter from "./routes/tournaments";
+import teamsRouter from "./routes/teams";
+import summaryRouter from "./routes/summary";
+import { startNewsFetcher } from "./services/newsFeed";
+
+if (!process.env.JWT_SECRET) {
+  console.error("JWT_SECRET is missing in .env");
+  process.exit(1);
+}
+
+const app = express();
+app.set("trust proxy", 1); // behind Render/Railway: req.ip is the real client, not the proxy
+app.use(cors());
+app.use(express.json({ limit: "10kb" }));
+
+app.get("/api/health", (_req, res) => {
+  res.json({ status: "ok" });
+});
+
+app.use("/api/auth", authRoutes);
+app.use("/api/matches", matchRoutes);
+app.use("/api/matches", predictionRoutes);
+app.use("/api/matches", chatRoutes);
+app.use("/api/matches", askRoutes);
+app.use("/api/news", newsRoutes);
+app.use("/api/admin", adminRoutes);
+app.use("/api/tournaments", tournamentsRouter);
+app.use("/api/teams", teamsRouter);
+app.use("/api/matches", summaryRouter);
+
+const server = http.createServer(app);
+attachHub(server); // must come BEFORE startCommentary so balls are broadcast first
+startPredictionScoring();
+startCommentary();
+
+const port = Number(process.env.PORT) || 4000;
+server.listen(port, () => {
+  startNewsFetcher();
+  console.log(`Server running on http://localhost:${port}`);
+  if (process.env.SIMULATOR !== "off") startSimulator("demo");
+});
