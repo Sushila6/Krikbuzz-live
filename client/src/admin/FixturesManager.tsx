@@ -9,6 +9,7 @@ function FixtureRow({ m, onChanged, onError }: { m: Match; onChanged: () => Prom
   const { token } = useAuth();
   const [stream, setStream] = useState(m.stream_url ?? "");
   const [result, setResult] = useState(m.result ?? "");
+  const [hl, setHl] = useState("");
   const [busy, setBusy] = useState(false);
 
   async function patch(body: Record<string, unknown>) {
@@ -63,6 +64,18 @@ function FixtureRow({ m, onChanged, onError }: { m: Match; onChanged: () => Prom
             <input type="url" placeholder="https://www.youtube.com/watch?v=…" value={stream} onChange={(e) => setStream(e.target.value)} />
             <button className="btn" disabled={busy} onClick={() => void patch({ streamUrl: stream.trim() === "" ? null : stream.trim() })}>
               Save
+            </button>
+          </span>
+        </label>
+        <label>
+          Highlights video (YouTube link, optional)
+          <span className="row">
+            <input type="url" placeholder="https://www.youtube.com/watch?v=…" value={hl} onChange={(e) => setHl(e.target.value)} />
+            <button className="btn" disabled={busy || hl.trim() === ""} onClick={() => void patch({ highlightsUrl: hl.trim() }).then(() => setHl(""))}>
+              Save
+            </button>
+            <button className="btn ghost" disabled={busy} onClick={() => void patch({ highlightsUrl: null })}>
+              Remove
             </button>
           </span>
         </label>

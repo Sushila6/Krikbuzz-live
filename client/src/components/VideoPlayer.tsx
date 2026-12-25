@@ -2,7 +2,7 @@
 // and this re-checks the address so a bad value in the database can never load another site.
 const OK = /^https:\/\/www\.youtube-nocookie\.com\/embed\/[A-Za-z0-9_-]{11}(\?.*)?$/;
 
-export default function VideoPlayer({ url, title }: { url: string | null; title: string }) {
+export default function VideoPlayer({ url, title, emptyHint }: { url: string | null; title: string; emptyHint?: string }) {
   if (!url || !OK.test(url)) {
     return (
       <div className="video-empty">
@@ -10,7 +10,7 @@ export default function VideoPlayer({ url, title }: { url: string | null; title:
           <strong>No video link for this match.</strong>
         </p>
         <p className="muted small">
-          Broadcast rights mean we cannot stream matches ourselves. An admin can add an official YouTube live link.
+          {emptyHint ?? "Broadcast rights mean we cannot stream matches ourselves. An admin can add an official YouTube live link."}
         </p>
       </div>
     );

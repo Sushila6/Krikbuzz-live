@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { randomBytes } from "crypto";
+import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { pool } from "../config/db";
 import { requireAuth, requireAdmin } from "../middleware/auth";
@@ -72,6 +73,25 @@ router.post("/users/:id/role", async (req, res) => {
   }
 });
 
+// An admin sets a new password for a fan who lost both the password and the recovery code.
+// The admin never sees the old password. Tell the fan the new one in person and ask them to change it.
+router.post("/users/:id/password", async (req, res) => {
+  const parsed = z.object({ password: z.string().min(8).max(100) }).safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "The new password must be at least 8 characters" });
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id < 1) return res.status(400).json({ error: "Invalid id" });
+  if (id === req.user!.id) return res.status(400).json({ error: "Use the Account page to change your own password" });
+  try {
+    const hash = await bcrypt.hash(parsed.data.password, 10);
+    const { rows } = await pool.query("UPDATE users SET password_hash = $2 WHERE id = $1 RETURNING id, email, name", [id, hash]);
+    if (rows.length === 0) return res.status(404).json({ error: "User not found" });
+    res.json({ user: { ...rows[0], id: Number(rows[0].id) } });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Server error" });
+  }
+});
+
 // ---------- fixtures ----------
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "").slice(0, 10) || "team";
 
@@ -112,6 +132,7 @@ router.post("/matches", async (req, res) => {
 const patchSchema = z.object({
   status: z.enum(["upcoming", "live", "completed"]).optional(),
   streamUrl: z.string().trim().max(300).nullable().optional(),
+  highlightsUrl: z.string().trim().max(300).nullable().optional(),
   scheduledAt: z.string().datetime({ offset: true }).optional(),
   venue: z.string().trim().max(80).optional(),
   series: z.string().trim().max(80).optional(),
@@ -159,6 +180,14 @@ router.patch("/matches/:id", async (req, res) => {
       const embed = toEmbedUrl(b.streamUrl);
       if (!embed) return res.status(400).json({ error: "Paste a YouTube link (watch, live, youtu.be or embed)" });
       add("stream_url", embed);
+    }
+  }
+  if (b.highlightsUrl !== undefined) {
+    if (b.highlightsUrl === null || b.highlightsUrl === "") add("highlights_url", null);
+    else {
+      const embed = toEmbedUrl(b.highlightsUrl);
+      if (!embed) return res.status(400).json({ error: "Paste a YouTube link for the highlights video" });
+      add("highlights_url", embed);
     }
   }
   if (sets.length === 0) return res.status(400).json({ error: "Nothing to update" });

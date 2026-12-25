@@ -52,7 +52,7 @@ export default function Header() {
           </button>
           {user ? (
             <div className="who">
-              <span className="who-name">{user.name}</span>
+              <Link to="/account" className="who-name" title="My account">{user.name}</Link>
               <span className={user.role === "admin" ? "tag admin" : "tag"}>{user.role}</span>
               <button className="hbtn" onClick={logout}>
                 Log out

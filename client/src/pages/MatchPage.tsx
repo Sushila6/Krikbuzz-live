@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams, useLocation } from "reac
 import { api, ApiError } from "../api/client";
 import { ErrorState, Loading } from "../components/StateViews";
 import TeamBadge from "../components/TeamBadge";
+import Highlights from "../components/Highlights";
 import MatchSummary from "../components/MatchSummary";
 import { useCountdown } from "../hooks/useCountdown";
 import { useTitle } from "../hooks/useTitle";
@@ -16,7 +17,7 @@ interface Loaded {
   initial: LiveState | null; // only live matches have a live state
 }
 
-const TABS: Tab[] = ["watch", "feed", "predict", "chat", "ask", "stats"];
+const TABS: Tab[] = ["watch", "feed", "predict", "chat", "ask", "stats", "highlights"];
 
 function Fixture({ match }: { match: Match }) {
   const cd = useCountdown(match.status === "upcoming" ? match.scheduled_at : null);
@@ -45,6 +46,8 @@ function Fixture({ match }: { match: Match }) {
         <>
           <h3>Top performers</h3>
           <MatchSummary matchId={match.id} />
+          <h3>Highlights</h3>
+          <Highlights matchId={match.id} title={`${match.team_a} vs ${match.team_b}`} />
         </>
       )}
       <Link to="/matches" className="btn">

@@ -19,6 +19,9 @@ import summaryRouter from "./routes/summary";
 import { startNewsFetcher } from "./services/newsFeed";
 import helmet from "helmet";
 import { startDemoCleanup } from "./services/cleanup";
+import googleAuthRouter from "./routes/googleAuth";
+import highlightsRouter from "./routes/highlights";
+import recoveryRouter from "./routes/recovery.js";
 
 if (!process.env.JWT_SECRET) {
   console.error("JWT_SECRET is missing in .env");
@@ -45,6 +48,9 @@ app.use("/api/admin", adminRoutes);
 app.use("/api/tournaments", tournamentsRouter);
 app.use("/api/teams", teamsRouter);
 app.use("/api/matches", summaryRouter);
+app.use("/api/auth/google", googleAuthRouter);
+app.use("/api/matches", highlightsRouter);
+app.use("/api/auth", recoveryRouter);
 
 const server = http.createServer(app);
 attachHub(server); // must come BEFORE startCommentary so balls are broadcast first

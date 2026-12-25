@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { api, ApiError } from "./api/client";
+import { useToast } from "./toast";
 import type { User } from "./types";
 
 export interface Session {
@@ -11,7 +12,7 @@ interface AuthContextValue {
   user: User | null;
   token: string | null;
   login: (email: string, password: string) => Promise<void>;
-  signup: (email: string, password: string, name: string) => Promise<void>;
+  signup: (email: string, password: string, name: string) => Promise<Session>;
   logout: () => void;
   adopt: (session: Session) => void; // used after the email-code login
 }
@@ -39,6 +40,7 @@ function writeSession(s: Session | null) {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(readSession);
+  const toast = useToast();
 
   const save = useCallback((s: Session | null) => {
     writeSession(s);
@@ -51,7 +53,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     api<{ user: User }>("/api/auth/me", { token: session.token }).then(
       (r) => save({ token: session.token, user: r.user }),
       (e) => {
-        if (e instanceof ApiError && e.status === 401) save(null);
+        if (e instanceof ApiError && e.status === 401) {
+          save(null);
+          toast.show("Your session has ended. Please sign in again.", "info");
+        }
       }
     );
     // only on first load
@@ -65,15 +70,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       login: async (email, password) => {
         const r = await api<Session>("/api/auth/login", { method: "POST", body: { email, password } });
         save({ token: r.token, user: r.user });
+        toast.show(`Welcome back, ${r.user.name}! You are signed in.`);
       },
       signup: async (email, password, name) => {
         const r = await api<Session>("/api/auth/signup", { method: "POST", body: { email, password, name } });
         save({ token: r.token, user: r.user });
+        toast.show(`Account created. Welcome to Krikbuzz Live, ${r.user.name}!`);
+        return { token: r.token, user: r.user };
       },
-      logout: () => save(null),
-      adopt: (s) => save(s),
+      logout: () => {
+        save(null);
+        toast.show("You have been logged out successfully.");
+      },
+      adopt: (s) => {
+        save(s);
+        toast.show(`Welcome, ${s.user.name}! You are signed in.`);
+      },
     }),
-    [session, save]
+    [session, save, toast]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

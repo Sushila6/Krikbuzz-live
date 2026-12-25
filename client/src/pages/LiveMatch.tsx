@@ -2,6 +2,7 @@ import { useState } from "react";
 import AskMatch from "../components/AskMatch";
 import BallFeed from "../components/BallFeed";
 import Chat from "../components/Chat";
+import Highlights from "../components/Highlights";
 import EventBurst from "../components/EventBurst";
 import Leaderboard from "../components/Leaderboard";
 import MatchSummary from "../components/MatchSummary";
@@ -12,7 +13,7 @@ import Scoreboard from "../components/Scoreboard";
 import { useMatchSocket, type LiveState, type SocketStatus } from "../hooks/useMatchSocket";
 import type { Match } from "../types";
 
-export type Tab = "watch" | "feed" | "predict" | "chat" | "ask" | "stats";
+export type Tab = "watch" | "feed" | "predict" | "chat" | "ask" | "stats" | "highlights";
 const TABS: { id: Tab; label: string }[] = [
   { id: "watch", label: "Watch" },
   { id: "feed", label: "Live" },
@@ -20,6 +21,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "chat", label: "Chat" },
   { id: "ask", label: "Ask" },
   { id: "stats", label: "Stats" },
+  { id: "highlights", label: "Highlights" },
 ];
 
 const STATUS_TEXT: Record<SocketStatus, { cls: string; text: string }> = {
@@ -122,6 +124,11 @@ export default function LiveMatch({
         <section id="panel-stats" role="tabpanel" aria-labelledby="h-stats" className={panel("stats")}>
           <h2 id="h-stats">Top performers</h2>
           <MatchSummary matchId={match.id} refreshMs={10000} />
+        </section>
+
+        <section id="panel-highlights" role="tabpanel" aria-labelledby="h-highlights" className={panel("highlights")}>
+          <h2 id="h-highlights">Highlights</h2>
+          <Highlights matchId={match.id} title={`${match.team_a} vs ${match.team_b}`} refreshMs={10000} />
         </section>
 
         <section id="panel-ask" role="tabpanel" aria-labelledby="h-ask" className={panel("ask")}>

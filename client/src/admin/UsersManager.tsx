@@ -44,6 +44,25 @@ export default function UsersManager() {
     }
   }
 
+  async function resetPassword(u: AdminUser) {
+    const pw = window.prompt(`Set a temporary password for ${u.name} (at least 8 characters). Tell them to change it on the Account page.`);
+    if (!pw) return;
+    if (pw.length < 8) {
+      setError("The password must be at least 8 characters.");
+      return;
+    }
+    setBusyId(u.id);
+    setError(null);
+    try {
+      await api(`/api/admin/users/${u.id}/password`, { method: "POST", body: { password: pw }, token });
+      window.alert(`Password changed for ${u.name}.`);
+    } catch (e) {
+      setError(errMsg(e));
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   return (
     <section className="card" aria-label="Users">
       <h2>Users ({users?.length ?? 0})</h2>
@@ -58,6 +77,7 @@ export default function UsersManager() {
                 <th>Email</th>
                 <th>Joined</th>
                 <th>Role</th>
+                <th>Password</th>
               </tr>
             </thead>
             <tbody>
@@ -79,6 +99,13 @@ export default function UsersManager() {
                         <option value="fan">fan</option>
                         <option value="admin">admin</option>
                       </select>
+                    )}
+                  </td>
+                  <td>
+                    {u.id !== me?.id && (
+                      <button className="btn ghost" disabled={busyId === u.id} onClick={() => void resetPassword(u)}>
+                        Reset
+                      </button>
                     )}
                   </td>
                 </tr>

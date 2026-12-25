@@ -8,9 +8,13 @@ import Footer from "./components/Footer";
 import Header from "./components/Header";
 import RequireRole from "./components/RequireRole";
 import { ThemeProvider } from "./theme";
+import { ToastProvider } from "./toast";
+import AccountPage from "./pages/AccountPage";
 import AdminPage from "./pages/AdminPage";
 import ArticlePage from "./pages/ArticlePage";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import HomePage from "./pages/HomePage";
+import LegalPage from "./pages/LegalPage";
 import LoginPage from "./pages/LoginPage";
 import MatchesPage from "./pages/MatchesPage";
 import MatchPage from "./pages/MatchPage";
@@ -52,6 +56,7 @@ function Layout() {
 export default function App() {
   return (
     <ThemeProvider>
+      <ToastProvider>
       <AuthProvider>
         <BrowserRouter>
           <Routes>
@@ -65,6 +70,10 @@ export default function App() {
               <Route path="news" element={<NewsPage />} />
               <Route path="news/:id" element={<ArticlePage />} />
               <Route path="login" element={<LoginPage />} />
+              <Route path="forgot-password" element={<ForgotPasswordPage />} />
+              <Route path="account" element={<AccountPage />} />
+              <Route path="terms" element={<LegalPage kind="terms" />} />
+              <Route path="privacy" element={<LegalPage kind="privacy" />} />
               <Route
                 path="admin"
                 element={
@@ -78,6 +87,7 @@ export default function App() {
           </Routes>
         </BrowserRouter>
       </AuthProvider>
+      </ToastProvider>
     </ThemeProvider>
   );
 }
