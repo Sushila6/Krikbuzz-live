@@ -2,8 +2,8 @@
 
 A real-time cricket match centre: ball-by-ball scores, live fan chat, an over-by-over prediction game and AI features, built for the Krikbuzz Live hackathon brief.
 
-- **Live site:** `<paste your Vercel address>`
-- **API:** `<paste your Render address>` (try `/api/health`)
+- **Live site:** https://krikbuzz-live-eta-three.vercel.app/
+- **API:** https://krikbuzz-live-lzij.onrender.com/api/health
 - **Demo match:** the match with id `demo` bowls one ball every 3 seconds and loops forever, so there is always something to watch.
 
 > **Sample data.** The live match is simulated. Fixtures, results, squads, standings, news summaries and the match-info details (toss, umpires, pitch report) are sample content, and the pages say so. Weather is real and comes from Open-Meteo. News headlines come from public RSS feeds and link to the original stories. Real broadcast video is not available, so the Watch tab only embeds a YouTube link that an admin pastes in.
