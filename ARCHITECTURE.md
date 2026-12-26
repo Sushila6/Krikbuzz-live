@@ -19,7 +19,6 @@ A real-time cricket match centre. Every ball reaches every fan within about a se
 ```
 
 
-Same picture as a diagram (GitHub draws this automatically):
 
 ```mermaid
 flowchart LR
