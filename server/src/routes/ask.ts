@@ -4,6 +4,7 @@ import { pool } from "../config/db";
 import { optionalAuth } from "../middleware/auth";
 import { askLimiter } from "../middleware/rateLimit";
 import { askMatch } from "../services/askMatch";
+import { answerCricket } from "../services/cricketKnowledge";
 
 const router = Router();
 
@@ -33,11 +34,33 @@ router.post("/:id/ask", optionalAuth, async (req, res) => {
 
   try {
     const matchId = String(req.params.id);
+    const question = parsed.data.question;
     const { rowCount } = await pool.query("SELECT 1 FROM matches WHERE id = $1", [matchId]);
     if (!rowCount) return res.status(404).json({ error: "Match not found" });
 
-    const result = await askMatch(matchId, parsed.data.question);
-    res.json(result); // { answer, answerable, source }
+    // 1. Questions about THIS match are answered from your real data (no invented stats)
+    let result: any = null;
+    try {
+      result = await askMatch(matchId, question);
+    } catch (err) {
+      console.warn("[ask] askMatch failed, trying general cricket AI", err);
+    }
+    if (result?.answerable) return res.json(result);
+
+    // 2. Anything else about cricket: rules, players, records, history, tactics
+    const ai = await answerCricket(question);
+    if (ai) {
+      return res.json({
+        answer: ai.answer,
+        answerable: true,
+        source: "cricket-knowledge",
+        sources: ai.sources,
+      });
+    }
+
+    // 3. The AI is unavailable: return what askMatch said, or a clear message
+    if (result) return res.json(result);
+    return res.status(503).json({ error: "The AI is busy. Try again in a moment.", code: "AI_UNAVAILABLE" });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "Server error" });
