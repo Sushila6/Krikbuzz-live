@@ -5,7 +5,7 @@ import { useAuth } from "../auth";
 import MicButton from "./MicButton";
 import { useReadAloud } from "../hooks/useVoice";
 
-const SUGGESTIONS = ["Who is the top scorer?", "How many sixes so far?", "What is the run rate?", "What is LBW?"];
+const SUGGESTIONS = ["Who is the top scorer?", "How many sixes so far?", "What is the run rate?"];
 
 interface Msg {
   id: number;
