@@ -10,6 +10,7 @@ interface Answer {
   question: string;
   answer: string;
   answerable: boolean;
+  general?: boolean;
 }
 
 export default function AskMatch({ matchId }: { matchId: string }) {
@@ -26,12 +27,12 @@ export default function AskMatch({ matchId }: { matchId: string }) {
     setLoading(true);
     setError(null);
     try {
-      const r = await api<{ answer: string; answerable: boolean }>(`/api/matches/${matchId}/ask`, {
+      const r = await api<{ answer: string; answerable: boolean; source?: string }>(`/api/matches/${matchId}/ask`, {
         method: "POST",
         token,
         body: { question: clean },
       });
-      setResult({ question: clean, answer: r.answer, answerable: r.answerable });
+      setResult({ question: clean, answer: r.answer, answerable: r.answerable, general: r.source === "cricket-knowledge" });
       voice.speak(r.answer);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Could not get an answer.");
@@ -102,7 +103,11 @@ export default function AskMatch({ matchId }: { matchId: string }) {
             <p className="muted small">You asked: {result.question}</p>
             <p>{result.answer}</p>
             <p className="muted small">
-              {result.answerable ? "Answered from this match's recorded data." : "Not available in the match data."}
+              {result.general
+                ? "General cricket knowledge (AI)."
+                : result.answerable
+                  ? "Answered from this match's recorded data."
+                  : "Not available in the match data."}
             </p>
           </div>
         )}

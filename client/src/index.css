@@ -566,3 +566,12 @@ table { max-width: 100%; }
 [data-theme="dark"] .chip.ai { background: #14532d; color: #dcfce7; }
 .aw .aw-read, .ask .aw-read { justify-content: flex-start; }
 .aw .aw-read input[type="checkbox"], .ask .aw-read input[type="checkbox"] { width: 18px; height: 18px; min-height: 0; flex: none; margin: 0; padding: 0; }
+
+/* Ask AI: readable answer text */
+.aw-panel { width: min(420px, calc(100vw - 2rem)); }
+.aw-msg { font-size: 1rem; line-height: 1.55; max-width: 92%; }
+.aw-msg p { white-space: pre-wrap; }
+.aw-tag { font-size: .8rem; }
+.aw-tag a { color: inherit; text-decoration: underline; }
+.aw-intro { font-size: 1rem; }
+.answer p { font-size: 1.02rem; line-height: 1.55; white-space: pre-wrap; }
