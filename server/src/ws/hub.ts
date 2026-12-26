@@ -97,8 +97,7 @@ async function currentSeq(matchId: string): Promise<number> {
 }
 
 export function attachHub(server: Server) {
-  const wss = new WebSocketServer({ server, path: "/ws", maxPayload: 4096 });
-
+const wss = new WebSocketServer({ server, path: "/ws", maxPayload: 4096, perMessageDeflate: false });
   // One serialization per ball, shared by every client in the room
   ballBus.on("ball", (ball: BallDTO) => {
     const room = rooms.get(ball.matchId);
