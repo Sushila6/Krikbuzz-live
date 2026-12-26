@@ -21,7 +21,8 @@
     "test:load": "tsx src/scripts/loadTest.ts",
     "test:highlights": "tsx src/scripts/testHighlights.ts",
     "test:recovery": "tsx src/scripts/testRecovery.ts",
-    "seed:admin": "tsx src/scripts/seedAdmin.ts"
+    "seed:admin": "tsx src/scripts/seedAdmin.ts",
+    "test": "vitest run"
   },
   "keywords": [],
   "author": "",
@@ -51,6 +52,7 @@
     "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
     "@types/ws": "^8.18.2",
-    "typescript": "^7.1.2"
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
   }
 }

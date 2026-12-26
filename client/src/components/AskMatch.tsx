@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { api, ApiError } from "../api/client";
 import { useAuth } from "../auth";
+import MicButton from "./MicButton";
+import { useReadAloud } from "../hooks/useVoice";
 
 const SUGGESTIONS = ["Who is the top scorer?", "How many sixes so far?", "What was the last over?", "What is the run rate?"];
 
@@ -12,6 +14,7 @@ interface Answer {
 
 export default function AskMatch({ matchId }: { matchId: string }) {
   const { token } = useAuth();
+  const voice = useReadAloud();
   const [question, setQuestion] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -29,6 +32,7 @@ export default function AskMatch({ matchId }: { matchId: string }) {
         body: { question: clean },
       });
       setResult({ question: clean, answer: r.answer, answerable: r.answerable });
+      voice.speak(r.answer);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Could not get an answer.");
     } finally {
@@ -55,10 +59,23 @@ export default function AskMatch({ matchId }: { matchId: string }) {
           placeholder="Ask about this match…"
           autoComplete="off"
         />
+        <MicButton
+          disabled={loading}
+          onInterim={setQuestion}
+          onFinal={(t) => {
+            setQuestion(t);
+            void ask(t);
+          }}
+        />
         <button className="btn primary" disabled={loading || question.trim().length < 3}>
           {loading ? "Thinking…" : "Ask"}
         </button>
       </form>
+      {voice.supported && (
+        <label className="aw-read">
+          <input type="checkbox" checked={voice.enabled} onChange={voice.toggle} /> Read answers aloud
+        </label>
+      )}
       <div className="chips">
         {SUGGESTIONS.map((s) => (
           <button

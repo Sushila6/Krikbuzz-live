@@ -22,7 +22,8 @@ import { startDemoCleanup } from "./services/cleanup";
 import googleAuthRouter from "./routes/googleAuth";
 import highlightsRouter from "./routes/highlights";
 import recoveryRouter from "./routes/recovery.js";
-import matchInfoRouter from "./routes/matchInfo.js"; 
+import matchInfoRouter from "./routes/matchInfo.js";
+import inningsSummaryRouter from "./routes/inningsSummary.js"; 
 
 if (!process.env.JWT_SECRET) {
   console.error("JWT_SECRET is missing in .env");
@@ -53,6 +54,7 @@ app.use("/api/auth/google", googleAuthRouter);
 app.use("/api/matches", highlightsRouter);
 app.use("/api/auth", recoveryRouter);
 app.use("/api/matches", matchInfoRouter);
+app.use("/api/matches", inningsSummaryRouter);
 
 const server = http.createServer(app);
 attachHub(server); // must come BEFORE startCommentary so balls are broadcast first

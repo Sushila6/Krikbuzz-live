@@ -5,6 +5,7 @@ import Chat from "../components/Chat";
 import Highlights from "../components/Highlights";
 import EventBurst from "../components/EventBurst";
 import Leaderboard from "../components/Leaderboard";
+import InningsRecap from "../components/InningsRecap";
 import MatchInfo from "../components/MatchInfo";
 import MatchSummary from "../components/MatchSummary";
 import PitchView from "../components/PitchView";
@@ -126,6 +127,8 @@ export default function LiveMatch({
         <section id="panel-stats" role="tabpanel" aria-labelledby="h-stats" className={panel("stats")}>
           <h2 id="h-stats">Top performers</h2>
           <MatchSummary matchId={match.id} refreshMs={10000} />
+          <h2>Innings recap</h2>
+          <InningsRecap matchId={match.id} currentInnings={state.balls.length ? state.balls[state.balls.length - 1].innings : 0} />
         </section>
 
         <section id="panel-highlights" role="tabpanel" aria-labelledby="h-highlights" className={panel("highlights")}>

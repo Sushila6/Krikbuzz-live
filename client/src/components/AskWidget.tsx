@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useMatch } from "react-router-dom";
 import { api, ApiError } from "../api/client";
 import { useAuth } from "../auth";
+import MicButton from "./MicButton";
+import { useReadAloud } from "../hooks/useVoice";
 
 const SUGGESTIONS = ["Who is the top scorer?", "How many sixes so far?", "What was the last over?", "What is the run rate?"];
 
@@ -26,6 +28,7 @@ export default function AskWidget() {
   const inputRef = useRef<HTMLInputElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
+  const voice = useReadAloud();
 
   useEffect(() => {
     if (open) inputRef.current?.focus();
@@ -60,6 +63,7 @@ export default function AskWidget() {
         body: { question: clean },
       });
       setMsgs((m) => [...m, { id: nextId++, from: "ai", text: r.answer, grounded: r.answerable }]);
+      voice.speak(r.answer);
     } catch (e) {
       const msg =
         e instanceof ApiError
@@ -128,6 +132,11 @@ export default function AskWidget() {
             <div ref={endRef} />
           </div>
 
+          {voice.supported && (
+            <label className="aw-read">
+              <input type="checkbox" checked={voice.enabled} onChange={voice.toggle} /> Read answers aloud
+            </label>
+          )}
           <form className="aw-form" onSubmit={submit}>
             <label htmlFor="aw-input" className="sr-only">
               Ask a question about the match
@@ -141,6 +150,7 @@ export default function AskWidget() {
               placeholder="Ask about this match…"
               autoComplete="off"
             />
+            <MicButton disabled={loading} onInterim={setText} onFinal={(t) => void ask(t)} />
             <button className="btn primary" disabled={loading || text.trim().length < 3}>
               Send
             </button>
