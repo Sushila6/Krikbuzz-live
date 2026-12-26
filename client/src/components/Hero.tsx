@@ -1,7 +1,11 @@
+import { lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
 import { useLiveScore } from "../hooks/useLiveScore";
 import type { Match } from "../types";
 import TeamBadge from "./TeamBadge";
+
+// three.js is big, so it loads in its own chunk after the page is already usable.
+const Hero3D = lazy(() => import("./Hero3D"));
 
 function LiveCard({ match }: { match: Match }) {
   const scores = useLiveScore(match.id);
@@ -45,8 +49,11 @@ function LiveCard({ match }: { match: Match }) {
 
 export default function Hero({ live }: { live: Match | null }) {
   return (
-    <section className="hero" aria-labelledby="hero-title">
-      <div className="container hero-grid">
+    <section className="hero" aria-labelledby="hero-title" style={{ position: "relative", overflow: "hidden", isolation: "isolate" }}>
+      <Suspense fallback={null}>
+        <Hero3D />
+      </Suspense>
+      <div className="container hero-grid" style={{ position: "relative", zIndex: 2 }}>
         <div>
           <p className="eyebrow">Live cricket, ball by ball</p>
           <h1 id="hero-title">Every ball. Every fan. Live.</h1>
@@ -55,16 +62,17 @@ export default function Hero({ live }: { live: Match | null }) {
             If your signal drops, you pick up exactly where you left off.
           </p>
           <div className="cta-row">
-            <Link to={live ? `/match/${live.id}?tab=watch` : "/matches"} className="btn big solid">
-                Watch live now
+            <Link to={`/match/${live ? live.id : "demo"}?tab=feed`} className="btn big solid">
+              Jump to the live match →
             </Link>
-            <Link to={live ? `/match/${live.id}?tab=predict` : "/matches"} className="btn big outline">
+            <Link to={`/match/${live ? live.id : "demo"}?tab=predict`} className="btn big outline">
               Predict &amp; win
             </Link>
           </div>
         </div>
         {live && <LiveCard match={live} />}
       </div>
+      <p className="hero-note">Move your mouse over the banner to tilt the view. Ball tracking shown is an illustration.</p>
     </section>
   );
 }

@@ -170,3 +170,26 @@ export interface OverScored {
   runs: number;
   bucket: Bucket;
 }
+
+export interface WeatherData {
+  place: string;
+  tempC: number;
+  humidity: number;
+  windKmh: number;
+  rainChancePct: number | null;
+  summary: string;
+  source: string;
+}
+
+export interface MatchInfoData {
+  toss: { winner: string; decision: "bat" | "bowl" } | null;
+  umpires: string[];
+  thirdUmpire: string | null;
+  referee: string | null;
+  pitchReport: string | null;
+  superOver: string | null;
+  tied: boolean;
+  weatherPlace: string | null;
+  weather: WeatherData | null;
+  isSample: boolean;
+}

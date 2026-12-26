@@ -1,3 +1,4 @@
+import { freeHitSeqs, powerplayOf, powerplayOvers } from "../lib/cricket";
 import type { Ball } from "../types";
 
 function describe(b: Ball): { text: string; label: string; kind: string } {
@@ -18,11 +19,21 @@ function describe(b: Ball): { text: string; label: string; kind: string } {
   return { text: String(b.runs), label: `${b.runs} runs`, kind: "run" };
 }
 
-export default function BallFeed({ balls }: { balls: Ball[] }) {
+export default function BallFeed({ balls, format }: { balls: Ball[]; format?: string }) {
   if (balls.length === 0) {
     return <p className="muted empty">No balls yet. The next delivery will appear here.</p>;
   }
+  const free = freeHitSeqs(balls);
+  const ppOvers = powerplayOvers(format);
+  const pp = powerplayOf(balls, format);
   return (
+    <>
+    {pp && (
+      <p className={pp.running ? "pp-bar live" : "pp-bar"} role="status">
+        <strong>Powerplay</strong> (overs 1 to {pp.overs}): {pp.runs}/{pp.wickets}
+        {pp.running ? " · in progress" : " · over"}
+      </p>
+    )}
     <ol className="feed" aria-label="Ball by ball, newest first">
       {[...balls].reverse().map((b) => {
         const d = describe(b);
@@ -34,6 +45,8 @@ export default function BallFeed({ balls }: { balls: Ball[] }) {
             <div>
               <div className="meta">
                 {b.over}.{b.ballInOver} · {b.bowler} to {b.batter}
+                {ppOvers > 0 && b.over < ppOvers && <span className="chip pp">PP</span>}
+                {free.has(b.seq) && <span className="chip fh">FREE HIT</span>}
               </div>
               <div className="comm">
                 {b.commentary ?? <span className="muted">…</span>}
@@ -48,5 +61,6 @@ export default function BallFeed({ balls }: { balls: Ball[] }) {
         );
       })}
     </ol>
+    </>
   );
 }

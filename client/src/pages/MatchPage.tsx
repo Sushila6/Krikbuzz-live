@@ -10,6 +10,7 @@ import { useTitle } from "../hooks/useTitle";
 import { formatKickoff } from "../lib/format";
 import type { LiveState } from "../hooks/useMatchSocket";
 import type { Ball, ChatMessage, InningsScore, LeaderboardEntry, Match } from "../types";
+import MatchInfo from "../components/MatchInfo";
 import LiveMatch, { type Tab } from "./LiveMatch";
 
 interface Loaded {
@@ -17,7 +18,7 @@ interface Loaded {
   initial: LiveState | null; // only live matches have a live state
 }
 
-const TABS: Tab[] = ["watch", "feed", "predict", "chat", "ask", "stats", "highlights"];
+const TABS: Tab[] = ["watch", "feed", "predict", "chat", "ask", "stats", "highlights", "info"];
 
 function Fixture({ match }: { match: Match }) {
   const cd = useCountdown(match.status === "upcoming" ? match.scheduled_at : null);
@@ -50,6 +51,8 @@ function Fixture({ match }: { match: Match }) {
           <Highlights matchId={match.id} title={`${match.team_a} vs ${match.team_b}`} />
         </>
       )}
+      <h3>Match info</h3>
+      <MatchInfo matchId={match.id} />
       <Link to="/matches" className="btn">
         All matches
       </Link>

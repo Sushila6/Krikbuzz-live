@@ -139,6 +139,15 @@ const patchSchema = z.object({
   result: z.string().trim().max(120).nullable().optional(),
   outcome: z.enum(["result", "tie", "no_result"]).nullable().optional(),
   winner: z.string().trim().max(60).nullable().optional(),
+  tossWinner: z.string().trim().max(60).nullable().optional(),
+  tossDecision: z.enum(["bat", "bowl"]).nullable().optional(),
+  umpire1: z.string().trim().max(60).nullable().optional(),
+  umpire2: z.string().trim().max(60).nullable().optional(),
+  thirdUmpire: z.string().trim().max(60).nullable().optional(),
+  matchReferee: z.string().trim().max(60).nullable().optional(),
+  pitchReport: z.string().trim().max(600).nullable().optional(),
+  weatherPlace: z.string().trim().max(80).nullable().optional(),
+  superOver: z.string().trim().max(120).nullable().optional(),
 });
 
 router.patch("/matches/:id", async (req, res) => {
@@ -189,6 +198,27 @@ router.patch("/matches/:id", async (req, res) => {
       if (!embed) return res.status(400).json({ error: "Paste a YouTube link for the highlights video" });
       add("highlights_url", embed);
     }
+  }
+  const blank = (v: string | null | undefined) => (v === undefined ? undefined : v === null || v === "" ? null : v);
+  const info: [string, string | null | undefined][] = [
+    ["toss_decision", blank(b.tossDecision)],
+    ["umpire1", blank(b.umpire1)],
+    ["umpire2", blank(b.umpire2)],
+    ["third_umpire", blank(b.thirdUmpire)],
+    ["match_referee", blank(b.matchReferee)],
+    ["pitch_report", blank(b.pitchReport)],
+    ["weather_place", blank(b.weatherPlace)],
+    ["super_over", blank(b.superOver)],
+  ];
+  for (const [col, v] of info) if (v !== undefined) add(col, v);
+  if (b.tossWinner !== undefined) {
+    const tw = blank(b.tossWinner);
+    if (tw !== null && tw !== undefined) {
+      const cur = await pool.query("SELECT team_a, team_b FROM matches WHERE id = $1", [req.params.id]);
+      if (cur.rows.length === 0) return res.status(404).json({ error: "Match not found" });
+      if (tw !== cur.rows[0].team_a && tw !== cur.rows[0].team_b) return res.status(400).json({ error: "The toss winner must be one of the two teams" });
+    }
+    add("toss_winner", tw);
   }
   if (sets.length === 0) return res.status(400).json({ error: "Nothing to update" });
 

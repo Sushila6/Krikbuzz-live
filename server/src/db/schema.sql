@@ -342,3 +342,19 @@ UPDATE matches SET scorecard = '{
        {"name": "Arshdeep Singh", "wickets": 2, "runs": 40, "overs": "4.0"}]}
   ]}'::jsonb
 WHERE id = 'dc26-1' AND scorecard IS NULL;
+
+ALTER TABLE users ADD COLUMN IF NOT EXISTS security_question    TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS security_answer_hash TEXT;  -- bcrypt hash only, never the answer
+
+ALTER TABLE matches ADD COLUMN IF NOT EXISTS toss_winner    TEXT;
+ALTER TABLE matches ADD COLUMN IF NOT EXISTS toss_decision  TEXT;   -- 'bat' or 'bowl'
+ALTER TABLE matches ADD COLUMN IF NOT EXISTS umpire1        TEXT;
+ALTER TABLE matches ADD COLUMN IF NOT EXISTS umpire2        TEXT;
+ALTER TABLE matches ADD COLUMN IF NOT EXISTS third_umpire   TEXT;
+ALTER TABLE matches ADD COLUMN IF NOT EXISTS match_referee  TEXT;
+ALTER TABLE matches ADD COLUMN IF NOT EXISTS pitch_report   TEXT;
+ALTER TABLE matches ADD COLUMN IF NOT EXISTS weather_place  TEXT;   -- city for the live weather (defaults to the venue)
+ALTER TABLE matches ADD COLUMN IF NOT EXISTS super_over     TEXT;
+
+-- Faster replay of missed balls (reconnect) and the demo-cleanup job
+CREATE INDEX IF NOT EXISTS idx_balls_match_seq ON balls (match_id, seq);

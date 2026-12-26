@@ -5,6 +5,7 @@ import Chat from "../components/Chat";
 import Highlights from "../components/Highlights";
 import EventBurst from "../components/EventBurst";
 import Leaderboard from "../components/Leaderboard";
+import MatchInfo from "../components/MatchInfo";
 import MatchSummary from "../components/MatchSummary";
 import PitchView from "../components/PitchView";
 import VideoPlayer from "../components/VideoPlayer";
@@ -13,7 +14,7 @@ import Scoreboard from "../components/Scoreboard";
 import { useMatchSocket, type LiveState, type SocketStatus } from "../hooks/useMatchSocket";
 import type { Match } from "../types";
 
-export type Tab = "watch" | "feed" | "predict" | "chat" | "ask" | "stats" | "highlights";
+export type Tab = "watch" | "feed" | "predict" | "chat" | "ask" | "stats" | "highlights" | "info";
 const TABS: { id: Tab; label: string }[] = [
   { id: "watch", label: "Watch" },
   { id: "feed", label: "Live" },
@@ -22,6 +23,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "ask", label: "Ask" },
   { id: "stats", label: "Stats" },
   { id: "highlights", label: "Highlights" },
+  { id: "info", label: "Match info" },
 ];
 
 const STATUS_TEXT: Record<SocketStatus, { cls: string; text: string }> = {
@@ -101,7 +103,7 @@ export default function LiveMatch({
 
         <section id="panel-feed" role="tabpanel" aria-labelledby="h-feed" className={panel("feed")}>
           <h2 id="h-feed">Ball by ball</h2>
-          <BallFeed balls={state.balls} />
+          <BallFeed balls={state.balls} format={match.format} />
         </section>
 
         <section id="panel-predict" role="tabpanel" aria-labelledby="h-predict" className={panel("predict")}>
@@ -129,6 +131,11 @@ export default function LiveMatch({
         <section id="panel-highlights" role="tabpanel" aria-labelledby="h-highlights" className={panel("highlights")}>
           <h2 id="h-highlights">Highlights</h2>
           <Highlights matchId={match.id} title={`${match.team_a} vs ${match.team_b}`} refreshMs={10000} />
+        </section>
+
+        <section id="panel-info" role="tabpanel" aria-labelledby="h-info" className={panel("info")}>
+          <h2 id="h-info">Match info</h2>
+          <MatchInfo matchId={match.id} />
         </section>
 
         <section id="panel-ask" role="tabpanel" aria-labelledby="h-ask" className={panel("ask")}>
