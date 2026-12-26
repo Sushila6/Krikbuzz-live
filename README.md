@@ -24,3 +24,70 @@ A real-time cricket match centre: ball-by-ball scores, live fan chat, an over-by
 | **G2 Innings summary** | When an innings ends, the Stats tab shows a headline and exactly three highlights (see "AI guardrails"). |
 | **Bonus: voice "Ask the match"** | A microphone button in the Ask box turns speech into the question, and a switch reads the answer aloud. It uses the browser's built-in speech tools. |
 | **Extras** | Match info tab (toss, officials, pitch report, live weather), powerplay and free-hit tags, key-moment highlights, standings, tournaments, news, a 3D home banner. |
+
+## Run it on your computer
+
+Needs Node 20 or newer and Postgres.
+
+```bash
+# 1. database
+createdb krikbuzz
+psql -d krikbuzz -f server/db/schema.sql
+
+# 2. backend
+cd server
+cp .env.example .env        # fill in DATABASE_URL, JWT_SECRET, GEMINI_API_KEY ...
+npm install
+npm run dev                  # http://localhost:4000
+
+# 3. frontend (a second terminal)
+cd client
+npm install
+npm run dev                  # http://localhost:5173
+```
+
+For a local Postgres without SSL, put `DATABASE_SSL=off` in `server/.env` (never on the host).
+
+### Settings (server `.env`)
+
+| Name | What it does |
+|---|---|
+| `DATABASE_URL` | Postgres connection string |
+| `JWT_SECRET` | long random text used to sign login tokens |
+| `GEMINI_API_KEY`, `GEMINI_MODELS` | AI key and a comma-separated list of model names |
+| `SIM_INTERVAL_MS` | time between simulated balls (default 3000) |
+| `COMMENTARY_MAX_PER_MIN` | cap on AI commentary calls |
+| `MODERATION_FAIL_CLOSED` | block chat messages when the AI check is unavailable |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | the admin account |
+| `CORS_ORIGIN` | the frontend address allowed to call the API |
+| `GOOGLE_CLIENT_ID` | optional Google sign-in |
+| `NEWS_FEEDS`, `NEWS_FETCH_MINUTES` | RSS feeds and how often to read them |
+| `NODE_ENV` | `production` on the host |
+
+Frontend (`client/.env`): `VITE_API_URL` (the API address) and optionally `VITE_GOOGLE_CLIENT_ID`. Nothing secret goes into a `VITE_` variable.
+
+## Tests
+
+```bash
+cd server
+npm test                 # unit tests (Vitest): scoreboard rules, key moments, innings recap and its guard
+npm run test:admin       # HTTP tests against a running server: admin and roles (more test:* scripts exist, see `npm run`)
+npm run test:load        # 50 fans on one match: same balls, same order, within 1 s, reconnect replay
+cd ../client
+npm test                 # unit tests (Vitest): powerplay and free-hit rules
+```
+
+The HTTP tests and the load test call a running server. Point them at a deployed one with `API_BASE=https://your-api npm run test:load`. Locally the load test passes. On Render's free plan the gap between the fastest and slowest fan can exceed 1 second, because of its small CPU share and the network, not because of the broadcast code.
+
+## Folder map
+
+```
+client/src   pages, components, hooks, lib (cricket rules), api client
+server/src   routes, services (hub, balls, AI, recap), middleware, scripts (tests), __tests__
+server/db    schema.sql (everything), check_db.sql (lists anything missing)
+```
+
+## Deploying
+
+Neon (database), Render (backend, root directory `server`, build `npm install`, start `npm start`) and Vercel (frontend, root directory `client`, with `VITE_API_URL`). Changes deploy by themselves on `git push`; database changes are run in the Neon SQL editor. The free Render plan sleeps when idle, so a monitor that calls `/api/health` every 5 minutes keeps it awake.
+
